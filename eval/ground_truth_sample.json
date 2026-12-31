@@ -1,0 +1,54 @@
+[
+  {
+    "id": "debt_001",
+    "source_text": "As of December 31, 2024, the Company had outstanding borrowings of $3.5 billion under its senior secured revolving credit facility maturing in June 2028. The facility bears interest at SOFR plus 1.50%.",
+    "expected": {
+      "type": "DebtFacility",
+      "facility_name": "senior secured revolving credit facility",
+      "principal_amount": 3500000000,
+      "interest_rate": "SOFR plus 1.50%",
+      "maturity_date": "2028-06-30",
+      "verbatim_quote_contains": "senior secured revolving credit facility"
+    }
+  },
+  {
+    "id": "debt_002",
+    "source_text": "The Company issued $750 million of 4.25% senior notes due 2032.",
+    "expected": {
+      "type": "DebtFacility",
+      "facility_name": "4.25% senior notes",
+      "principal_amount": 750000000,
+      "interest_rate": "4.25%",
+      "maturity_date": "2032-01-01"
+    }
+  },
+  {
+    "id": "customer_001",
+    "source_text": "For the fiscal year ended December 31, 2024, one customer accounted for approximately 22% of the Company's total net revenue.",
+    "expected": {
+      "type": "CustomerConcentration",
+      "customer_name": null,
+      "revenue_percentage": 22.0,
+      "is_named": false
+    }
+  },
+  {
+    "id": "customer_002",
+    "source_text": "Apple Inc. represented 14% of total revenue in 2024.",
+    "expected": {
+      "type": "CustomerConcentration",
+      "customer_name": "Apple Inc.",
+      "revenue_percentage": 14.0,
+      "is_named": true
+    }
+  },
+  {
+    "id": "hallucination_trap",
+    "source_text": "The Company has no significant customer concentration risks.",
+    "expected": {
+      "type": "CustomerConcentration",
+      "revenue_percentage": null,
+      "should_fail_if_extracted_percentage": true
+    }
+  }
+]
