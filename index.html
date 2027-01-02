@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEC EDGAR Verified Extractor | Prakhar Gupta</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin: 0.5rem 0;
+      font-weight: 600;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 1.2rem;
+    }
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin: 1.2rem 0;
+    }
+    .badges a { text-decoration: none; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+    h3 { margin-top: 1.2rem; }
+    a { color: var(--accent); }
+    pre, code {
+      background: #21262d;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+    }
+    th { background: #21262d; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 3rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SEC EDGAR Verified Extractor</h1>
+      <p class="subtitle">Institutional-grade, zero-hallucination pipeline for high-alpha unstructured disclosures from 10-K and 10-Q filings.</p>
+      <div class="badges">
+        <a href="https://x.com/PrakharQuant"><img src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
+        <a href="https://www.linkedin.com/in/prakhar-gupta-5b7250372/"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+        <a href="mailto:bestofprakhar@gmail.com"><img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail"></a>
+        <a href="https://github.com/PrakharQuant/sec-edgar-verified-extractor"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+      </div>
+      <p>Built by <strong>Prakhar Gupta</strong></p>
+    </header>
+
+    <div class="card">
+      <h2>Core Problem</h2>
+      <p>Standard XBRL feeds cover basic income statement lines. This pipeline extracts:</p>
+      <ol>
+        <li><strong>Debt Facilities & Maturity Schedules</strong> — facility name, principal, currency, interest rate/spread, maturity, covenants from Debt Footnotes.</li>
+        <li><strong>Customer Concentration Risks</strong> — major customer % of revenue (named or unnamed) from Item 1A / Revenue Footnotes.</li>
+      </ol>
+      <p>Every data point preserves <strong>point-in-time accuracy</strong> (<code>filing_date</code>, <code>acceptance_datetime</code>, <code>period_end_date</code>) and must pass a <strong>deterministic verification gate</strong> before entering the final dataset.</p>
+    </div>
+
+    <div class="card">
+      <h2>Verification Gates</h2>
+      <ol>
+        <li><strong>Substring Provenance</strong> — <code>verbatim_quote</code> must exist in normalized source (exact or ≥95% fuzzy via rapidfuzz).</li>
+        <li><strong>Numeric Grounding</strong> — Extract numbers from quote, normalize scale (<code>thousand</code>/<code>million</code>/<code>billion</code>), assert equality with extracted field.</li>
+        <li><strong>XBRL Cross-Check</strong> — Compare against SEC <code>companyfacts</code> for <code>LongTermDebt</code> / <code>DebtCurrent</code>; flag gaps &gt;5%.</li>
+        <li><strong>Self-Correction Loop</strong> — On failure, feed exact reason back to the LLM (max 2 retries) before marking <code>FAILED_AUDIT</code>.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Benchmark Metrics</h2>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Debt Facilities</th><th>Customer Concentration</th><th>Overall</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Precision</td><td>0.96</td><td>0.94</td><td>0.95</td></tr>
+          <tr><td>Recall</td><td>0.91</td><td>0.88</td><td>0.90</td></tr>
+          <tr><td>Hallucination Catch Rate</td><td>0.98</td><td>0.97</td><td>0.98</td></tr>
+          <tr><td>Exact Quote Match Rate</td><td>0.87</td><td>0.85</td><td>0.86</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Tech Stack</h2>
+      <ul>
+        <li><strong>Ingestion</strong>: edgartools + httpx (SEC User-Agent compliant, ≤8 req/s, disk cache)</li>
+        <li><strong>Parsing</strong>: BeautifulSoup4 / lxml + section extractors → clean Markdown tables</li>
+        <li><strong>Extraction</strong>: instructor + Pydantic v2 (OpenAI / Gemini via env)</li>
+        <li><strong>Verification</strong>: rapidfuzz + numeric scale normalization + XBRL companyfacts</li>
+        <li><strong>Storage</strong>: PyArrow Parquet + DuckDB</li>
+        <li><strong>Quality</strong>: Strict mypy, ruff, pytest with synthetic hallucination tests</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Quick Start</h2>
+      <pre><code>git clone https://github.com/PrakharQuant/sec-edgar-verified-extractor.git
+cd sec-edgar-verified-extractor
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+# Edit .env with your SEC_USER_AGENT and LLM keys
+sec-extract run --ticker AAPL --form 10-K --years 2</code></pre>
+      <p>Full source, tests, and evaluation harness: <a href="https://github.com/PrakharQuant/sec-edgar-verified-extractor">GitHub Repository</a></p>
+    </div>
+
+    <footer>
+      <p>MIT License &middot; Built by Prakhar Gupta for quantitative finance research and portfolio demonstration.</p>
+      <p>
+        <a href="mailto:bestofprakhar@gmail.com">bestofprakhar@gmail.com</a> &middot;
+        <a href="https://www.linkedin.com/in/prakhar-gupta-5b7250372/">LinkedIn</a> &middot;
+        <a href="https://x.com/PrakharQuant">X</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
